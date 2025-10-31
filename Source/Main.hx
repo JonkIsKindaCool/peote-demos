@@ -1,26 +1,20 @@
 package;
 
+import system.TextureHelper;
 import lime.system.System;
-import lime.graphics.Image;
 import lime.app.Application;
 import lime.graphics.RenderContext;
 import peote.view.PeoteView;
 import peote.view.Display;
 import peote.view.Buffer;
 import peote.view.Program;
-import peote.view.Texture;
-import peote.view.TextureData;
-import peote.view.TextureFormat;
-import peote.view.Load;
 
 class Main extends Application {
 	public static var peote:PeoteView;
 	public static var display:Display;
 
-	public static var spriteBuffer:Buffer<Sprite>;
-	public static var spriteProgram:Program;
-
-	private static var player:Sprite;
+	static var rals:Array<Sprite> = [];
+	static var floatSine:Float = 0;
 
 	public function new() {
 		super();
@@ -32,16 +26,10 @@ class Main extends Application {
 		display = new Display(0, 0, window.width, window.height, window.context.attributes.background);
 		peote.addDisplay(display);
 
-		spriteBuffer = new Buffer<Sprite>(100, 0);
-		spriteProgram = new Program(spriteBuffer);
-		display.addProgram(spriteProgram);
+		TextureHelper.init();
 
-		player = new Sprite(40, 40, "assets/sPlayer.png");
-		player.x = 0;
-		player.y = 100;
-		
-		player.onLoaded = () -> {
-			player.setScale(2.25);
+		for (i in 0...100){
+			rals.push(new Sprite(0 + 50 * i, 0 + 25 * i, "assets/ral.png"));
 		}
 
 		peote.start();
@@ -70,14 +58,21 @@ class Main extends Application {
 		currentTime = System.getTimer();
 
 		deltaTime = (currentTime - previousTime) / 1000.0;
+		floatSine += deltaTime;
 
 		if (peote == null)
 			onInit();
 
-		player.update(deltaTime);
-		player.x += 100 * deltaTime;
+		for (r in rals){
+			r.x += Math.sin(floatSine);
+			r.y += Math.cos(floatSine);
 
-		spriteBuffer.update();
+			//Sorry semmi
+			r.width = 160;
+			r.height = 160;
+		}
+
+		TextureHelper.update();
 
 		previousTime = System.getTimer();
 	}
