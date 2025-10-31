@@ -1,5 +1,6 @@
 package;
 
+import lime.system.System;
 import lime.graphics.Image;
 import lime.app.Application;
 import lime.graphics.RenderContext;
@@ -38,6 +39,10 @@ class Main extends Application {
 		player = new Sprite(40, 40, "assets/sPlayer.png");
 		player.x = 0;
 		player.y = 100;
+		
+		player.onLoaded = () -> {
+			player.setScale(2.25);
+		}
 
 		peote.start();
 	}
@@ -50,6 +55,10 @@ class Main extends Application {
 		}
 	}
 
+	var previousTime:Float = 0;
+	var currentTime:Float = 0;
+	var deltaTime:Float = 0;
+
 	public override function render(context:RenderContext):Void {
 		if (context.type != WEBGL && context.type != OPENGL && context.type != OPENGLES) {
 			throw "Unsupported rendering target: " + context.type;
@@ -58,12 +67,18 @@ class Main extends Application {
 		if (!preloader.complete)
 			return;
 
+		currentTime = System.getTimer();
+
+		deltaTime = (currentTime - previousTime) / 1000.0;
+
 		if (peote == null)
 			onInit();
 
-		var dt = 0.016; 
-		player.update(dt);
-		player.x += 100 * dt;
+		player.update(deltaTime);
+		player.x += 100 * deltaTime;
+
 		spriteBuffer.update();
+
+		previousTime = System.getTimer();
 	}
 }
